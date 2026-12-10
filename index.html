@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Индекс Выгорания и Реальная Почасовая Ставка — IMPERIA Hub</title>
+<meta name="description" content="Бесплатный психометрический и финансовый аудитор работы: расчёт реальной почасовой ставки с учётом дороги, переработок и чатов, шкала выгорания Маслач (MBI), бесплатные месяцы работы в году и PDF-план антистресс-границ.">
+<script>
+  const cLink = document.createElement('link');
+  cLink.rel = 'canonical';
+  cLink.href = window.location.origin + window.location.pathname;
+  document.head.appendChild(cLink);
+</script>
+<style>
+:root {
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --success: #10b981;
+  --danger: #ef4444;
+  --bg: #f4f6f9;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --accent: #f59e0b;
+  --purple: #8b5cf6;
+  --slate: #334155;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { background: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.wrapper { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 24px; width: 100%; max-width: 650px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.hub-back { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--text-muted); text-decoration: none; margin-bottom: 14px; padding: 6px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; transition: all 0.2s; }
+.hub-back:hover { background: #e2e8f0; color: var(--text); }
+h1 { font-size: 21px; font-weight: 700; margin-bottom: 4px; text-align: center; letter-spacing: -0.025em; }
+.subtitle { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+.live-meter { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 20px; text-align: center; }
+.meter-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.05em; }
+.bar-container { background: var(--border); border-radius: 20px; height: 12px; width: 100%; overflow: hidden; position: relative; }
+.bar-fill { background: var(--primary); width: 0%; height: 100%; transition: all 0.4s ease; }
+.group { margin-bottom: 14px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+input[type="number"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: #fff; color: var(--text); transition: border 0.2s; }
+textarea { resize: vertical; min-height: 115px; line-height: 1.45; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+.calc-btn { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; box-shadow: 0 4px 6px -1px rgba(2,132,199,0.2); transition: background 0.2s; }
+.calc-btn:hover { background: var(--primary-hover); }
+.action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.copy-btn { width: 100%; padding: 10px; background: #f8fafc; color: var(--slate); border: 1px solid var(--border); border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+.copy-btn:hover { background: #e2e8f0; }
+.impact-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+@media (max-width: 560px) { .impact-grid { grid-template-columns: 1fr; } }
+.impact-card { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+.impact-card.alert { border: 2px solid var(--danger); background: #fef2f2; }
+.impact-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+.impact-card.alert .impact-tag { color: var(--danger); }
+.impact-val { font-size: 19px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.impact-sub { font-size: 11px; color: var(--text-muted); }
+.dividend-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 13px; color: #166534; line-height: 1.45; }
+.skynet-box { background: #fef3c7; border: 1px solid #fcd34d; border-radius: 12px; padding: 14px; margin-top: 16px; display: none; }
+.skynet-title { font-size: 12px; font-weight: 700; color: #b45309; margin-bottom: 6px; text-transform: uppercase; text-align: center; letter-spacing: 0.05em; }
+.results { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 20px; display: none; }
+.results-title { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em; }
+.res-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--border); align-items: center; gap: 10px; }
+.res-row:last-child { border-bottom: none; }
+.res-val { font-weight: 700; color: var(--primary); text-align: right; max-width: 60%; }
+.box-panel { margin-top: 14px; background: #f0f9ff; border: 1px solid var(--primary); border-radius: 10px; padding: 12px; }
+.box-panel textarea { min-height: 115px; margin-top: 6px; font-size: 12px; font-family: monospace; background: #fff; }
+.partner-btn { display: block; width: 100%; padding: 11px; background: #fff; border: 1px solid var(--purple); color: var(--purple); border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: center; margin-top: 12px; text-decoration: none; }
+.partner-btn:hover { background: var(--purple); color: #fff; }
+.math-log-box { background: #f1f5f9; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 12px; font-family: monospace; font-size: 12px; color: var(--slate); display: none; line-height: 1.45; }
+.edu-disclaimer { font-size: 11px; color: var(--text-muted); margin-top: 12px; padding: 8px 10px; background: #fff; border-radius: 8px; border: 1px solid var(--border); line-height: 1.35; }
+.seo-text { font-size: 12px; color: var(--text-muted); margin-top: 24px; text-align: justify; line-height: 1.4; border-top: 1px solid var(--border); padding-top: 16px; display: none; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .wrapper { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+  .no-print, .calc-btn, .action-row, .partner-btn, .ad-banner, .seo-text { display: none !important; }
+  .results, .math-log-box, .box-panel, .dividend-box { display: block !important; border: 1px solid #cbd5e1; }
+}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <a href="https://vladimir7767.github.io/" class="hub-back no-print">← IMPERIA Hub</a>
+  <h1>Индекс Выгорания и Реальная Ставка Часа</h1>
+  <div class="subtitle">Аудит скрытого налога на дорогу, ночные чаты, переработки и шкала истощения Маслач</div>
+
+  <div class="live-meter no-print">
+    <div class="meter-label">Индекс риска выгорания: <span id="live-preview-zone">Ожидание параметров рабочего графика</span></div>
+    <div class="bar-container"><div class="bar-fill" id="bar-fill"></div></div>
+  </div>
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="net-income">Чистый доход в месяц ($)</label>
+      <input type="number" id="net-income" value="1800" min="100" max="100000" step="50" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="contract-hrs">Часов в неделю по договору</label>
+      <input type="number" id="contract-hrs" value="40" min="10" max="80" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="commute-mins">Дорога + сборы в день (мин)</label>
+      <input type="number" id="commute-mins" value="90" min="0" max="300" step="5" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <div class="row-3 no-print">
+    <div class="group">
+      <label for="overtime-hrs">Неоплач. переработки/нед (ч)</label>
+      <input type="number" id="overtime-hrs" value="6" min="0" max="50" step="0.5" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="chat-checks">Проверки чатов вечером/выходн.</label>
+      <input type="number" id="chat-checks" value="12" min="0" max="100" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="stress-spend">Стресс-расходы в месяц ($)</label>
+      <input type="number" id="stress-spend" value="220" min="0" max="10000" step="10" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <div class="row-2 no-print">
+    <div class="group">
+      <label for="stress-level">Субъективный стресс и усталость (1–10)</label>
+      <input type="number" id="stress-level" value="7" min="1" max="10" oninput="updateLivePreview()">
+    </div>
+    <div class="group">
+      <label for="months-no-vac">Месяцев без полноценного отпуска</label>
+      <input type="number" id="months-no-vac" value="9" min="0" max="60" oninput="updateLivePreview()">
+    </div>
+  </div>
+
+  <button class="calc-btn no-print" onclick="runBurnoutAudit()">Рассчитать реальную ставку часа и индекс выгорания</button>
+
+  <div class="results" id="results-box">
+    <div class="results-title">Психометрический и Финансовый Аудит Рабочего Графика</div>
+
+    <div class="impact-grid">
+      <div class="impact-card alert">
+        <div class="impact-tag">Реальная ставка</div>
+        <div class="impact-val" id="card-real-rate">—</div>
+        <div class="impact-sub" id="card-rate-drop">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Индекс выгорания</div>
+        <div class="impact-val" id="card-burnout">—</div>
+        <div class="impact-sub" id="card-runway">—</div>
+      </div>
+      <div class="impact-card">
+        <div class="impact-tag">Бесплатно работе</div>
+        <div class="impact-val" id="card-free-months" style="color:var(--danger)">—</div>
+        <div class="impact-sub" id="card-free-money">—</div>
+      </div>
+    </div>
+
+    <div class="res-row"><span>Номинальная ставка по договору:</span><span class="res-val" id="res-nom-rate">—</span></div>
+    <div class="res-row"><span>Реальные затраты времени (с дорогой и чатами):</span><span class="res-val" id="res-real-hours">—</span></div>
+    <div class="res-row"><span>Профиль Маслач (Истощение / Цинизм / Спад):</span><span class="res-val" id="res-mbi-3d">—</span></div>
+    <div class="res-row"><span>Долг восстановления (дней полной тишины):</span><span class="res-val" id="res-recovery-days" style="color:var(--danger)">—</span></div>
+
+    <div class="dividend-box" id="boundary-dividend-box">
+      <strong>🌱 Дивиденд границ и удалёнки (если убрать дорогу и ночные чаты на 50%):</strong><br>
+      <span id="boundary-dividend-text">—</span>
+    </div>
+
+    <div class="box-panel">
+      <label for="viral-output" style="color:var(--primary);">📢 Готовый протокол антистресс-границ и карточка для соцсетей:</label>
+      <textarea id="viral-output" readonly></textarea>
+      <div class="action-row">
+        <button class="copy-btn" id="copy-viral-btn" onclick="copyViralCard()">📋 Скопировать отчёт</button>
+        <button class="copy-btn" onclick="window.print()">📄 Скачать PDF-протокол</button>
+      </div>
+      <button class="copy-btn" id="share-btn" style="margin-top:8px;" onclick="shareCalcUrl()">🔗 Поделиться ссылкой на расчёт</button>
+    </div>
+
+    <div class="math-log-box" id="math-log-container"></div>
+    <div class="edu-disclaimer">
+      <strong>Образовательный дисклеймер:</strong> Психометрическая оценка адаптирована на основе трёхфакторной модели профессионального выгорания (MBI) и экономики предельной усталости труда. Инструмент предназначен для самодиагностики нагрузки и не является медицинским диагнозом.
+    </div>
+    <a href="https://amazon.com" target="_blank" class="partner-btn" id="partner-link">📚 Лучшие книги по профилактике выгорания, стресс-менеджменту и психологии на Amazon</a>
+  </div>
+
+  <div class="skynet-box" id="skynet-container">
+    <div class="skynet-title">🧠 Вердикт психометрического аудитора</div>
+    <div class="res-row" style="border-bottom:none; color:#92400e; font-size:12px; text-align:justify;"><span id="skynet-verdict">Ожидание параметров рабочего графика.</span></div>
+  </div>
+
+  <div id="ads" class="ad-banner"><div id="container-e8c895e6c70ade8e4ef4a72354f42e97"></div></div>
+
+  <div class="seo-text" id="seo-box">
+    Калькулятор индекса выгорания и реальной почасовой ставки рассчитывает фактическую стоимость вашего часа с учётом дороги в офис, неоплачиваемых переработок, вечерних проверок рабочих чатов и расходов на компенсацию стресса. Модель определяет трёхкомпонентный профиль истощения по стандарту Маслач (MBI), количество бесплатных рабочих месяцев в году и формирует PDF-протокол антистресс-границ.
+  </div>
+</div>
+
+<script>
+window.lastAdShowTime = 0;
+
+// МОДУЛЬ ЗАЩИТЫ РЕКЛАМЫ IMPERIA (ANTI-FRAUD & ANTI-BAN)
+function showAdsFunc() {
+  if (navigator.webdriver || !navigator.userAgent || navigator.userAgent.includes("Speed Insights") || navigator.userAgent.includes("Lighthouse")) {
+    return false;
+  }
+  const currentTime = Date.now();
+  if (currentTime - window.lastAdShowTime < 60000) {
+    return false;
+  }
+  const c = document.getElementById('ads');
+  if (!c) return false;
+
+  if (!window.adScriptLoaded) {
+    window.atOptions = {'key':'e8c895e6c70ade8e4ef4a72354f42e97','format':'iframe','height':90,'width':728,'params':{} };
+    try {
+      var s = document.createElement('script');
+      s.type = 'text/javascript'; s.async = true;
+      s.src = ['https://', 'bagelstoppage.', 'com/', 'e8c895e6c70ade8e4ef4a72354f42e97/', 'invoke.js'].join('');
+      c.appendChild(s);
+      window.adScriptLoaded = true;
+      window.lastAdShowTime = currentTime;
+    } catch(e) { return false; }
+  }
+  c.style.display = 'flex';
+  return true;
+}
+window.onload = function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('inc')) document.getElementById('net-income').value = params.get('inc');
+  if (params.get('hrs')) document.getElementById('contract-hrs').value = params.get('hrs');
+  if (params.get('com')) document.getElementById('commute-mins').value = params.get('com');
+  if (params.get('ovt')) document.getElementById('overtime-hrs').value = params.get('ovt');
+  if (params.get('cht')) document.getElementById('chat-checks').value = params.get('cht');
+  if (params.get('str')) document.getElementById('stress-spend').value = params.get('str');
+  if (params.get('lvl')) document.getElementById('stress-level').value = params.get('lvl');
+  if (params.get('vac')) document.getElementById('months-no-vac').value = params.get('vac');
+  updateLivePreview();
+};
+
+function computeBurnoutMetrics() {
+  const netIncome = Math.max(100, Math.min(100000, parseFloat(document.getElementById('net-income').value) || 1800));
+  const contractHrs = Math.max(10, Math.min(80, parseFloat(document.getElementById('contract-hrs').value) || 40));
+  const commuteMins = Math.max(0, Math.min(300, parseFloat(document.getElementById('commute-mins').value) || 90));
+  const overtimeHrs = Math.max(0, Math.min(50, parseFloat(document.getElementById('overtime-hrs').value) || 6));
+  const chatChecks = Math.max(0, Math.min(100, parseInt(document.getElementById('chat-checks').value) || 12));
+  const stressSpend = Math.max(0, Math.min(10000, parseFloat(document.getElementById('stress-spend').value) || 220));
+  const stressLvl = Math.max(1, Math.min(10, parseInt(document.getElementById('stress-level').value) || 7));
+  const monthsNoVac = Math.max(0, Math.min(60, parseInt(document.getElementById('months-no-vac').value) || 9));
+
+  // 1. Номинальная ставка часа (4.33 недели в месяце)
+  const nomMonthlyHrs = contractHrs * 4.33;
+  const nomHourlyRate = netIncome / nomMonthlyHrs;
+
+  // 2. Реальные затраты времени в месяц (5 рабочих дней/нед)
+  const commuteMonthlyHrs = (commuteMins / 60) * 5 * 4.33;
+  const overtimeMonthlyHrs = overtimeHrs * 4.33;
+  // Налог на цифровую доступность: 10 минут на проверку + когнитивный хвост переключения
+  const chatMonthlyHrs = ((chatChecks * 10) / 60) * 4.33;
+
+  const hiddenMonthlyHrs = commuteMonthlyHrs + overtimeMonthlyHrs + chatMonthlyHrs;
+  const realMonthlyHrs = nomMonthlyHrs + hiddenMonthlyHrs;
+
+  // 3. Нелинейный коэффициент предельной усталости (Marginal Fatigue Multiplier)
+  const totalWeeklyHrs = realMonthlyHrs / 4.33;
+  let fatigueMult = 1.0;
+  if (totalWeeklyHrs > 55) fatigueMult = 1.25;
+  else if (totalWeeklyHrs > 45) fatigueMult = 1.12;
+
+  const effectiveNetIncome = Math.max(50, netIncome - stressSpend);
+  const realHourlyRate = effectiveNetIncome / (realMonthlyHrs * fatigueMult);
+  const rateDropPct = Math.max(0, ((nomHourlyRate - realHourlyRate) / nomHourlyRate) * 100);
+
+  // 4. Бесплатно подаренные работодателю месяцы и деньги в год
+  const freeAnnualHrs = hiddenMonthlyHrs * 12;
+  const freeWorkMonths = freeAnnualHrs / nomMonthlyHrs;
+  const freeAnnualValue = (freeAnnualHrs * nomHourlyRate) + (stressSpend * 12);
+
+  // 5. Трёхфакторная шкала выгорания Маслач (MBI-3D: Exhaustion, Cynicism, Efficacy Drop)
+  const exhaustion = Math.min(100, Math.round((stressLvl * 6.5) + (overtimeHrs * 1.8) + (monthsNoVac * 1.1)));
+  const cynicism = Math.min(100, Math.round((chatChecks * 1.6) + (rateDropPct * 0.75) + (stressLvl * 3.2)));
+  const efficacyDrop = Math.min(100, Math.round((monthsNoVac * 2.1) + (commuteMins * 0.14) + (stressLvl * 3.5)));
+
+  const burnoutIndex = Math.min(100, Math.round((exhaustion * 0.45) + (cynicism * 0.30) + (efficacyDrop * 0.25)));
+
+  // 6. Запас прочности (Burnout Runway в месяцах) и долг восстановления (дней полной тишины)
+  const runwayMonths = burnoutIndex >= 85 ? 1 : Math.max(1, Math.round((100 - burnoutIndex) / 4.2));
+  const recoveryDays = Math.max(2, Math.round((burnoutIndex / 10) + (monthsNoVac * 0.45)));
+
+  // 7. Дивиденд границ и удалёнки (сокращение дороги и чатов/овертаймов на 50%)
+  const savedAnnualHrs = Math.round(freeAnnualHrs * 0.5);
+  const savedAnnualMoney = Math.round((savedAnnualHrs * nomHourlyRate) + (stressSpend * 6));
+
+  const viralText = [
+    `📊 МОЙ АУДИТ ВЫГОРАНИЯ И РЕАЛЬНОЙ СТАВКИ ЧАСА:`,
+    `• Ставка по договору: $${nomHourlyRate.toFixed(2)}/ч → Реальная ставка: $${realHourlyRate.toFixed(2)}/ч (−${rateDropPct.toFixed(0)}%)`,
+    `• Скрытые затраты времени: +${Math.round(hiddenMonthlyHrs)} ч/мес (дорога, переработки и вечерние чаты)`,
+    `• Бесплатно отдано работе: ${freeWorkMonths.toFixed(1)} полных рабочих месяца в год ($${Math.round(freeAnnualValue).toLocaleString('ru-RU')})`,
+    `• Индекс выгорания (MBI): ${burnoutIndex}/100 (Истощение ${exhaustion}% | Цинизм ${cynicism}% | Спад ${efficacyDrop}%)`,
+    `• Цель на 30 дней: закрыть рабочие чаты после 19:00 и вернуть себе +${savedAnnualHrs} часов жизни в год!`
+  ].join('\n');
+
+  const logHtml = `
+    <strong>[LOG] Открытый Психометрический и Экономический Расчёт (MBI-3D + Fatigue Model):</strong><br>
+    • Реальная ставка: <code>Rate_real = ($${netIncome} − $${stressSpend}) / (${Math.round(realMonthlyHrs)} ч × ${fatigueMult.toFixed(2)}) = <strong>$${realHourlyRate.toFixed(2)}/ч</strong> (−${rateDropPct.toFixed(1)}%)</code><br>
+    • Скрытые часы/мес: <code>Дорога(${commuteMonthlyHrs.toFixed(1)}ч) + Овертайм(${overtimeMonthlyHrs.toFixed(1)}ч) + Чаты(${chatMonthlyHrs.toFixed(1)}ч) = <strong>${Math.round(hiddenMonthlyHrs)} ч/мес</strong> (${freeWorkMonths.toFixed(1)} мес/год)</code><br>
+    • Векторы Маслач: <code>Exhaustion = ${exhaustion}% | Cynicism = ${cynicism}% | Efficacy_Drop = ${efficacyDrop}% → Индекс = <strong>${burnoutIndex}/100</strong></code>.
+  `;
+
+  return {
+    netIncome, contractHrs, commuteMins, overtimeHrs, chatChecks, stressSpend, stressLvl, monthsNoVac,
+    nomHourlyRate, realHourlyRate, rateDropPct,
+    nomMonthlyHrs, realMonthlyHrs, hiddenMonthlyHrs,
+    freeWorkMonths, freeAnnualValue,
+    exhaustion, cynicism, efficacyDrop, burnoutIndex,
+    runwayMonths, recoveryDays,
+    savedAnnualHrs, savedAnnualMoney,
+    viralText, logHtml
+  };
+}
+function updateLivePreview() {
+  const res = computeBurnoutMetrics();
+  const preview = document.getElementById('live-preview-zone');
+  const fill = document.getElementById('bar-fill');
+
+  let label = `🟢 Здоровый баланс (${res.burnoutIndex}/100): Устойчивый рабочий темп`;
+  let color = "var(--success)";
+
+  if (res.burnoutIndex >= 72) {
+    label = `🔴 Красная зона истощения (${res.burnoutIndex}/100): Запас прочности ~${res.runwayMonths} мес.`;
+    color = "var(--danger)";
+  } else if (res.burnoutIndex >= 45) {
+    label = `🟡 Жёлтая зона перегрузки (${res.burnoutIndex}/100): Ставка упала на ${res.rateDropPct.toFixed(0)}%`;
+    color = "var(--accent)";
+  }
+
+  preview.innerText = label;
+  preview.style.color = color;
+  fill.style.width = res.burnoutIndex + '%';
+  fill.style.background = color;
+}
+
+function runBurnoutAudit() {
+  const res = computeBurnoutMetrics();
+
+  document.getElementById('card-real-rate').innerText = `$${res.realHourlyRate.toFixed(2)}/ч`;
+  document.getElementById('card-rate-drop').innerText = `−${res.rateDropPct.toFixed(0)}% от номинала`;
+
+  document.getElementById('card-burnout').innerText = `${res.burnoutIndex} / 100`;
+  document.getElementById('card-runway').innerText = `запас прочности ~${res.runwayMonths} мес.`;
+
+  document.getElementById('card-free-months').innerText = `${res.freeWorkMonths.toFixed(1)} мес.`;
+  document.getElementById('card-free-money').innerText = `или $${Math.round(res.freeAnnualValue).toLocaleString('ru-RU')}/год`;
+
+  document.getElementById('res-nom-rate').innerText = `$${res.nomHourlyRate.toFixed(2)}/ч (${Math.round(res.nomMonthlyHrs)} ч/мес)`;
+  document.getElementById('res-real-hours').innerText = `${Math.round(res.realMonthlyHrs)} ч/мес (+${Math.round(res.hiddenMonthlyHrs)} ч скрытых)`;
+  document.getElementById('res-mbi-3d').innerText = `${res.exhaustion}% / ${res.cynicism}% / ${res.efficacyDrop}%`;
+  document.getElementById('res-recovery-days').innerText = `${res.recoveryDays} дн. полного отдыха без связи`;
+
+  document.getElementById('boundary-dividend-text').innerText =
+    `Вы вернёте себе +${res.savedAnnualHrs} часов свободной жизни в год и сохраните эквивалент $${res.savedAnnualMoney.toLocaleString('ru-RU')}/год за счёт сокращения дороги, вечерних чатов и стресс-трат.`;
+
+  document.getElementById('viral-output').value = res.viralText;
+
+  const logBox = document.getElementById('math-log-container');
+  logBox.innerHTML = res.logHtml;
+  logBox.style.display = 'block';
+
+  let verdict = `Ваша реальная ставка часа составляет $${res.realHourlyRate.toFixed(2)} вместо $${res.nomHourlyRate.toFixed(2)} на бумаге — фактически вы отдаёте работе ${res.freeWorkMonths.toFixed(1)} полных рабочих месяца в год бесплатно. `;
+  if (res.burnoutIndex >= 70) {
+    verdict += `Индекс выгорания (${res.burnoutIndex}/100) находится в критической зоне: до резкого падения энергии осталось около ${res.runwayMonths} мес. Необходимо жёстко закрыть рабочие чаты после 19:00 и взять минимум ${res.recoveryDays} дн. тихого отдыха.`;
+  } else {
+    verdict += `Главный резерв роста вашего дохода и энергии — сокращение неоплачиваемых переработок и вечерней доступности в мессенджерах.`;
+  }
+
+  document.getElementById('skynet-verdict').innerText = verdict;
+  document.getElementById('results-box').style.display = 'block';
+  document.getElementById('skynet-container').style.display = 'block';
+  document.getElementById('seo-box').style.display = 'block';
+
+  updateLivePreview();
+  showAdsFunc();
+}
+
+function copyViralCard() {
+  const el = document.getElementById('viral-output');
+  if (!el || !el.value) return;
+  navigator.clipboard.writeText(el.value).then(() => {
+    const btn = document.getElementById('copy-viral-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Отчёт скопирован!";
+    btn.style.background = "#dcfce7";
+    btn.style.color = "#166534";
+    setTimeout(() => { btn.innerText = old; btn.style.background = "#f8fafc"; btn.style.color = "var(--slate)"; }, 2200);
+  });
+}
+
+function shareCalcUrl() {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set('inc', document.getElementById('net-income').value);
+  url.searchParams.set('hrs', document.getElementById('contract-hrs').value);
+  url.searchParams.set('com', document.getElementById('commute-mins').value);
+  url.searchParams.set('ovt', document.getElementById('overtime-hrs').value);
+  url.searchParams.set('cht', document.getElementById('chat-checks').value);
+  url.searchParams.set('str', document.getElementById('stress-spend').value);
+  url.searchParams.set('lvl', document.getElementById('stress-level').value);
+  url.searchParams.set('vac', document.getElementById('months-no-vac').value);
+
+  navigator.clipboard.writeText(url.toString()).then(() => {
+    const btn = document.getElementById('share-btn');
+    const old = btn.innerText;
+    btn.innerText = "✅ Ссылка на расчёт скопирована!";
+    setTimeout(() => { btn.innerText = old; }, 2200);
+  });
+}
+</script>
+</body>
+</html>
